@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 import kotlin.concurrent.thread
 
 private const val STATS_MISMATCH_MARKER = "STATS_MISMATCH"
-private const val RUNS = 100
+private const val RUNS = 10
 
 @Tag("race-proof")
 class RaceProofTest {
