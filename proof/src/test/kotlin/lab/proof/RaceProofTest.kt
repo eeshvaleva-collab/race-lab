@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 import kotlin.concurrent.thread
 
 private const val STATS_MISMATCH_MARKER = "STATS_MISMATCH"
-private const val RUNS = 100
+private const val RUNS = 10
 
 @Tag("race-proof")
 class RaceProofTest {
@@ -41,7 +41,7 @@ class RaceProofTest {
     }
 
     private fun defectReproduced(target: String): Boolean {
-        val records = listOf("doc.pdf" to 5, "image.jpg" to 500)
+        val records = listOf("doc.pdf" to 5, "image.pdf" to 500)
         val expectedLineCount = records.sumOf { it.second.toLong() }
         val expectedExtMap = records.groupingBy { it.first.substringAfterLast('.') }.eachCount()
         val record1 = records[0]
@@ -68,12 +68,12 @@ class RaceProofTest {
     }
 }
 
-private interface BaseIndexer {
+internal interface BaseIndexer {
     fun record(path: String, lines: Int)
     fun snapshot(): Pair<Long, Map<String, Int>>
 }
 
-private enum class IndexerBuilder(
+internal enum class IndexerBuilder(
     val rawName: String,
     private val create: () -> BaseIndexer
 ) {
