@@ -30,11 +30,50 @@
 
 ---
 
-2. **Исправление.** Дайте ссылку на изменённые строки и объясните гарантию, которую они обеспечивают.
+2. **Исправление.** Дайте ссылку на изменённые строки и объясните гарантию, которую они обеспечивают
+
+[Измененные строки для fixed indexer](fixed/src/main/kotlin/lab/fixed/Indexer.kt#L8-L20)
+
+Общий приватный лок в fixed.Indexer гарантирует атомарность обновления totalLines и filesByExtension вместе 
+и получение строго согласованного снимка без состояния гонки и частичных чтений
 
 ---
 
-3. **Проверки.** Приложите первую трассу, две строки `RACE-PROOF` и ссылки на успешные запуски `ci` и `race-proof`.
+3. **Проверки.** Приложите первую трассу, две строки `RACE-PROOF` и ссылки на успешные запуски `ci` и `race-proof`
+
+**Первая трасса для given/:**
+```console
+  | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    |                         Main Thread                          |             Thread 1             |                                  Thread 2                                  |
+    | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | $indexerBuilder.createIndexer(): IndexerBuilder$1$1          |                                  |                                                                            |
+    | thread(block = Lambda#2): Thread#1                           |                                  |                                                                            |
+    | thread(block = Lambda#3): Thread#2                           |                                  |                                                                            |
+    | switch (reason: waiting for Thread 1 to finish)              |                                  |                                                                            |
+    |                                                              |                                  | run()                                                                      |
+    |                                                              |                                  |   $record2.getFirst(): "image.pdf"                                         |
+    |                                                              |                                  |   $record2.getSecond(): 500                                                |
+    |                                                              |                                  |   $indexer.record("image.pdf", 500)                                        |
+    |                                                              |                                  |     $indexer.record("image.pdf", 500)                                      |
+    |                                                              |                                  |       totalLines ➜ 0                                                       |
+    |                                                              |                                  |       switch                                                               |
+    |                                                              | run()                            |                                                                            |
+    |                                                              |   $record1.getFirst(): "doc.pdf" |                                                                            |
+    |                                                              |   $record1.getSecond(): 5        |                                                                            |
+    |                                                              |   $indexer.record("doc.pdf", 5)  |                                                                            |
+    |                                                              |                                  |       totalLines = 500                                                     |
+    |                                                              |                                  |       StringsKt.substringAfterLast("image.pdf", '.', null, 2, null): "pdf" |
+    |                                                              |                                  |       MONITORENTER                                                         |
+    |                                                              |                                  |       filesByExtension.getOrDefault("pdf", 0): 1                           |
+    |                                                              |                                  |       filesByExtension.put("pdf", 2): 1                                    |
+    |                                                              |                                  |       MONITOREXIT                                                          |
+    | Thread#1.join()                                              |                                  |                                                                            |
+    | Thread#2.join()                                              |                                  |                                                                            |
+    | indexer.snapshot(): (500, SingletonMap#1)                    |                                  |                                                                            |
+    | actualSnapshot.getFirst(): 500                               |                                  |                                                                            |
+    | assertEquals(505, 500, Lambda#4): threw AssertionFailedError |                                  |                                                                            |
+    | ----------------------------------------------------------------------
+   ```
 Для fixed/ трассы не существует, так как ошибок нет
 
 ``RACE-PROOF: 100/100 runs failed on given/``
@@ -44,7 +83,11 @@
 
 [Успешный запуск `race-proof` для fixed](https://github.com/eeshvaleva-collab/race-lab/actions/workflows/race-proof.yml)
 
+---
+
 4. **Замеры.** Укажите JDK, ОС, процессор, число доступных ядер, единицы измерения, прогрев, отдельные результаты, медианы и разброс для трёх конфигураций. Сформулируйте вывод о цене исправления и масштабировании. [Запись о выборе решения](docs/adr-001-concurrency.md).
+
+#### measurements
 
 ```text
 Условия:
