@@ -40,8 +40,9 @@
 ``RACE-PROOF: 100/100 runs failed on given/``
 ``RACE-PROOF: 0/100 runs failed on fixed/``
 
-[Успешный запуск `ci` для fixed]()
-[Успешный запуск `race-proof` для fixed]()
+[Успешный запуск `ci` для fixed](https://github.com/eeshvaleva-collab/race-lab/actions/runs/48817738508)
+
+[Успешный запуск `race-proof` для fixed](https://github.com/eeshvaleva-collab/race-lab/actions/workflows/race-proof.yml)
 
 4. **Замеры.** Укажите JDK, ОС, процессор, число доступных ядер, единицы измерения, прогрев, отдельные результаты, медианы и разброс для трёх конфигураций. Сформулируйте вывод о цене исправления и масштабировании. [Запись о выборе решения](docs/adr-001-concurrency.md).
 
