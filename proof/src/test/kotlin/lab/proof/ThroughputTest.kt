@@ -3,6 +3,8 @@ package lab.proof
 import kotlin.concurrent.thread
 import kotlin.system.measureTimeMillis
 
+const val WARMUP = 5
+const val REPEATS = 10
 
 class ThroughputTest {
     private val chunks = makeInput()
@@ -49,7 +51,7 @@ class ThroughputTest {
         return clean.spread() to clean.median()
     }
 
-    private fun warmup(runs: Int = 5): Boolean {
+    private fun warmup(runs: Int = WARMUP): Boolean {
         var givenTimeout = false
         repeat(runs) {
             if (!givenTimeout) {
@@ -62,7 +64,7 @@ class ThroughputTest {
         return givenTimeout
     }
 
-    private fun collectAndPrintData(repeats: Int = 7, skipGiven: Boolean = false) {
+    private fun collectAndPrintData(repeats: Int = REPEATS, skipGiven: Boolean = false) {
         val givenTimes = mutableListOf<Long?>()
         val fixedTimes = mutableListOf<Long?>()
         val singleTimes = mutableListOf<Long>()
